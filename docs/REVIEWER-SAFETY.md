@@ -23,3 +23,9 @@ P0: separately authenticated, authorized and audited operator role; scoped recip
 P1: real integration/coverage and quality validation, secure configuration, review of every legacy visual/data fallback, provider quotas and resource caps, staged failure/recovery/load tests, rollback and approved release. For agentic advice, test grounded answers and abstention against labeled cases before any future pilot. No production readiness inferred from the synthetic contracts.
 
 No merge/deploy, actual advisories, live maritime feeds, real learner/vessel/phone data or notification provider requests were made.
+
+
+## Dependency and credential follow-up (reviewer only)
+Fresh unsuppressed npm audit identified Next.js critical, sharp and source-map-js high, semver moderate. Exact patched lock: Next 16.5.3, sharp 0.35.6, source-map-js 1.3.0, semver 7.8.6. The final audit found zero known vulnerabilities. On Node 24, 8 source contracts and 18 rendered HTML checks passed; Next build passed. 28 Python reviewer/SMS tests passed again. A pinned reviewer CI workflow repeats the gates. This is not deployment or operator authorization.
+
+A historical demo credential document with unmasked password/token-like material was removed from the proposed current source and its reference replaced. Do not use, test or disclose these values. The owner must rotate/revoke any active demo password or token at the corresponding provider; repository history still contains the original and requires owner-led exposure review and, only if authorized, coordinated history remediation. No credentials were validated; a simple source-pattern scan is not proof of absence of other secrets.

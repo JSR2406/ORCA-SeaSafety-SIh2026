@@ -1,1 +1,1 @@
-export { default } from '@/views/RoutePlannerPage';
+export { default } from '../../components/ReviewerPage';

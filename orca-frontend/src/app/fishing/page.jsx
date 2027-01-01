@@ -1,1 +1,1 @@
-export { default } from '@/views/FishingIntelligencePage';
+export { default } from '../../components/ReviewerPage';

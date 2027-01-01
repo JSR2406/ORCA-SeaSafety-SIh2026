@@ -1,1 +1,1 @@
-export { default } from '@/views/MLGovernancePage';
+export { default } from '../../components/ReviewerPage';

@@ -1,1 +1,1 @@
-export { default } from '@/views/SystemHealthPage';
+export { default } from '../../components/ReviewerPage';

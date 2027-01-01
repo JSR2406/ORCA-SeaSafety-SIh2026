@@ -1,11 +1,13 @@
 import asyncio
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from api.reviewer import operational_disabled
 from pydantic import BaseModel
 from typing import Optional
 from schemas.state import OrcaState
 from graph.workflow import app as langgraph_app
 
-router = APIRouter()
+# Defense in depth if legacy routes are mounted outside the reviewer server.
+router = APIRouter(dependencies=[Depends(operational_disabled)])
 
 class ChatRequest(BaseModel):
     query: Optional[str] = None
@@ -667,4 +669,5 @@ async def route_optimize(req: RouteOptimizeRequest):
     return {"status": "success", "mode": res.mode, "distance_km": res.distance_km,
             "risk_score": res.risk_score, "waypoints": res.waypoints,
             "hazard_intersections": res.hazard_intersections, "eta_minutes": res.eta_minutes}
+
 

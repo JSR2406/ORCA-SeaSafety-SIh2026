@@ -1,3 +1,5 @@
+> **Reviewer-only status:** Operational UI/API paths and real notifications are disabled. This historical architecture guide is not a verified operational capability. Start with [Reviewer safety and release gates](../docs/REVIEWER-SAFETY.md) and [root README](../README.md).
+
 # ORCA Marine Intelligence Frontend
 
 A Next.js App Router frontend for ORCA marine intelligence. The Ocean System refresh preserves the original feature suite and backend request contracts while improving typography, navigation, responsive layouts, and data-source clarity.

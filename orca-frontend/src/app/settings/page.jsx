@@ -1,1 +1,1 @@
-export { default } from '@/views/ProfileSettingsPage';
+export { default } from '../../components/ReviewerPage';

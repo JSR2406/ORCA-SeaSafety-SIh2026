@@ -32,7 +32,7 @@ User choices: “Let me create a distinctive, ocean-inspired direction based on 
 - Testing-agent report iteration2: all18 routes exercised on desktop/mobile; navigation, search, themes/language/sidebar/widget persistence, route forwarding, map controls, alerts UI verified. One dashboard mobile overflow reported and then fixed by main agent.
 - Production `yarn build`: successful, all21 static outputs (18 pages plus internal routes), log `/app/orca-build.log`.
 - Main-agent final screenshots and checks stored under `/app/`; mobile submetrics measured390px document width at390px viewport after fix. Mobile drawer visibility/Escape and dark form text contrast verified. Fixed clipped map preview controls by making the existing map fill its actual container and wrapping its coordinate readout.
-- No actual auth accounts created; see `test_credentials.md` for existing demo identities.
+- Demo credentials must never be committed; the historical credential document was removed from the reviewer source. Rotate any active credentials through the owner/provider.
 
 ## Workspace simplification (June 2026)
 - Rewrote `/dashboard` (`src/views/DashboardPage.jsx`) as an end-user-first "Today at sea" view: one go/no-go verdict card (plain language, driven by `composite_score`), four essential facts (wind, sea & sky, water temp, fishing zones), contained map card, plain-language ask box, compact 5-day strip, and a short warnings list.

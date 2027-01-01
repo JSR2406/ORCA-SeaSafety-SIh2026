@@ -1,1 +1,1 @@
-export { default } from '@/views/SafetyCenterPage';
+export { default } from '../../components/ReviewerPage';

@@ -1,44 +1,31 @@
-"""SMS dispatch tests: demo mode without keys, validation, log, auto-trigger skip."""
-import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+"""Reviewer cannot send, queue, log or auto-trigger a real notification."""
 from fastapi.testclient import TestClient
+from api.server import app
+from api.sms import dispatch_sms, maybe_auto_sms, sms_log
 
 
-def _client():
-    from api.server import app
-    return TestClient(app)
-
-
-def test_dispatch_demo_mode_no_keys():
-    for k in ("FAST2SMS_API_KEY", "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_FROM"):
-        os.environ.pop(k, None)
-    c = _client()
-    r = c.post("/api/v1/alerts/dispatch-sms",
-               json={"phone": "+910000000000", "message": "test", "severity": "INFO"})
-    assert r.status_code == 200
-    d = r.json()["dispatch"]
-    assert d["status"] == "demo" and d["demo"] is True and d["sent"] is False
-
-
-def test_dispatch_requires_phone_message():
-    c = _client()
-    assert c.post("/api/v1/alerts/dispatch-sms",
-                  json={"phone": "", "message": "x"}).status_code == 400
-
-
-def test_sms_log_records_dispatch():
-    c = _client()
-    c.post("/api/v1/alerts/dispatch-sms",
-           json={"phone": "+911111111111", "message": "log-check", "severity": "LOW"})
-    log = c.get("/api/v1/alerts/sms-log").json()
-    assert log["status"] == "success" and log["total"] >= 1
-    assert any("log-check" in e.get("message", "") for e in log["data"])
-
-
-def test_auto_trigger_skipped_without_emergency_number():
-    os.environ.pop("EMERGENCY_SMS_NUMBER", None)
-    c = _client()
-    r = c.post("/api/v1/alerts/dispatch-sms",
-               json={"phone": "+910000000000", "message": "high alert",
-                     "severity": "HIGH", "wave_height_m": 3.0, "wave_threshold_m": 2.0})
-    assert r.json()["auto_trigger"]["status"] == "skipped"
+def test_sms_disabled_even_with_configured_keys(monkeypatch, capsys):
+    for name in ("FAST2SMS_API_KEY", "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN",
+                 "TWILIO_FROM", "EMERGENCY_SMS_NUMBER"):
+        monkeypatch.setenv(name, "synthetic-test-value")
+    # Any accidental outbound dispatch would fail the test immediately.
+    import httpx
+    def reject(*args, **kwargs):
+        raise AssertionError("Provider must never be called")
+    monkeypatch.setattr(httpx, "post", reject)
+    monkeypatch.setattr(httpx.Client, "post", reject)
+    client = TestClient(app)
+    payload = {"phone": "SYNTHETIC_PHONE", "message": "SYNTHETIC_MESSAGE",
+               "severity": "HIGH", "wave_height_m": 3.0, "wave_threshold_m": 2.0}
+    for headers in ({}, {"Authorization": "Bearer synthetic-pretend-operator"}):
+        result = client.post("/api/v1/alerts/dispatch-sms", json=payload, headers=headers)
+        assert result.status_code == 503
+        assert result.json()["detail"]["sent"] is False
+        assert result.json()["detail"]["alerts_dispatch_enabled"] is False
+        assert "SYNTHETIC_PHONE" not in result.text and "SYNTHETIC_MESSAGE" not in result.text
+    assert client.get("/api/v1/alerts/sms-log").status_code == 503
+    assert dispatch_sms(payload["phone"], payload["message"])["sent"] is False
+    assert maybe_auto_sms("HIGH", 3.0, 2.0, payload["message"])["sent"] is False
+    assert sms_log() == []
+    captured = capsys.readouterr()
+    assert "SYNTHETIC_PHONE" not in captured.out and "SYNTHETIC_MESSAGE" not in captured.out

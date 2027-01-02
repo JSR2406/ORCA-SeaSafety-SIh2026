@@ -12,8 +12,11 @@ def test_sms_disabled_even_with_configured_keys(monkeypatch, capsys):
     import httpx
     def reject(*args, **kwargs):
         raise AssertionError("Provider must never be called")
-    monkeypatch.setattr(httpx, "post", reject)
-    monkeypatch.setattr(httpx.Client, "post", reject)
+    # TestClient subclasses httpx.Client, so patching Client.post blocks the
+    # in-process ASGI request itself. Patch actual network transports instead;
+    # TestClient uses a distinct _TestClientTransport for loopback-free ASGI.
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", reject)
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", reject)
     client = TestClient(app)
     payload = {"phone": "SYNTHETIC_PHONE", "message": "SYNTHETIC_MESSAGE",
                "severity": "HIGH", "wave_height_m": 3.0, "wave_threshold_m": 2.0}
@@ -29,3 +32,18 @@ def test_sms_disabled_even_with_configured_keys(monkeypatch, capsys):
     assert sms_log() == []
     captured = capsys.readouterr()
     assert "SYNTHETIC_PHONE" not in captured.out and "SYNTHETIC_MESSAGE" not in captured.out
+
+
+def test_network_guard_blocks_real_transport(monkeypatch):
+    import httpx
+    import pytest
+
+    def reject(*args, **kwargs):
+        raise AssertionError("Provider must never be called")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", reject)
+    # Prove the guard before using provider-shaped requests; the fake domain
+    # is never resolved and no network operation takes place.
+    with httpx.Client(trust_env=False) as client:
+        with pytest.raises(AssertionError, match="Provider must never be called"):
+            client.get("https://provider.invalid/")
